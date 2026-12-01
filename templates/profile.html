@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h1>Profile & settings</h1><p>Manage your personal information and workspace.</p></div></section>
+<section class="profile-layout">
+    <article class="panel profile-summary"><div class="profile-cover"><span class="profile-orb orb-one"></span><span class="profile-orb orb-two"></span></div>{% if user.avatar_url %}<img class="profile-avatar profile-avatar-photo" src="{{ user.avatar_url }}" alt="">{% else %}<div class="profile-avatar">{{ user.name[:1]|upper }}</div>{% endif %}<h2>{{ user.name }}</h2><p class="profile-handle">@{{ user.username }}</p><a class="text-link profile-public-link" href="{{ url_for('public_profile', username=user.username) }}">View public profile <i class="bi bi-arrow-up-right"></i></a><span class="status-pill status-published"><i class="bi bi-check-circle"></i> Active account</span><div class="profile-mini-stats"><div><strong>{{ stats.posts }}</strong><span>Posts</span></div><div><strong>{{ stats.followers }}</strong><span>Followers</span></div><div><strong>{{ stats.following }}</strong><span>Following</span></div></div></article>
+    <article class="panel profile-edit"><div class="panel-heading"><div><h2>Personal information</h2><p>Update your account details</p></div><span class="panel-icon"><i class="bi bi-person-gear"></i></span></div>
+        <form method="post" class="composer-form" enctype="multipart/form-data">
+            <label for="profileName">Full name</label><input id="profileName" class="form-control" type="text" name="name" maxlength="100" value="{{ user.name }}" required>
+            <label for="profileEmail">Email address</label><input id="profileEmail" class="form-control" type="email" name="email" maxlength="254" value="{{ user.email }}" required>
+            <label for="profileBio">About you</label><textarea id="profileBio" class="form-control" name="bio" maxlength="280" rows="3" placeholder="A few words about what you love...">{{ user.bio }}</textarea>
+            <label for="profileAvatarFile">Upload a profile photo</label><input id="profileAvatarFile" class="form-control" type="file" name="avatar_file" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp"><span class="form-hint">JPG, PNG, GIF or WEBP · max 8 MB</span>
+            <label for="profileAvatar">Or use a public photo URL</label><input id="profileAvatar" class="form-control" type="url" name="avatar_url" value="{{ user.avatar_url if user.avatar_url.startswith('https://') else '' }}" placeholder="https://..."><span class="form-hint">Uploaded profile photos are stored locally.</span>
+            {% if user.avatar_url %}<label class="remove-photo-option"><input type="checkbox" name="remove_avatar" value="1"> Remove current profile photo</label>{% endif %}
+            <label>Username</label><div class="readonly-field"><i class="bi bi-at"></i>{{ user.username }}<span>Cannot be changed</span></div>
+            <label>Member since</label><div class="readonly-field"><i class="bi bi-calendar3"></i>{{ user.created_at[:10] }}</div>
+            <button class="button button-primary align-self-start" type="submit"><i class="bi bi-check2"></i> Save changes</button>
+        </form>
+    </article>
+</section>
+<p class="data-note"><i class="bi bi-shield-check"></i> Your password is stored as a secure hash. Profile information is saved locally in the app database.</p>
+{% endblock %}

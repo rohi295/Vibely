@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><span class="eyebrow"><span class="live-dot"></span> YOUR COMMUNITY, IN THE LOOP</span><h1>Notifications</h1><p>Follows, post activity, and new messages in one place.</p></div>
+    <a class="button button-light" href="{{ url_for('messages') }}"><i class="bi bi-chat-dots"></i> Open messages</a>
+</section>
+{% if notifications %}
+<section class="panel notification-list" aria-label="Recent notifications">
+    {% for item in notifications %}
+    <a class="notification-item {{ 'notification-unread' if not item.read_at else '' }}" href="{{ item.href }}">
+        {% if item.avatar_url %}<img class="notification-avatar" src="{{ item.avatar_url }}" alt="">{% else %}<span class="notification-avatar initials-avatar">{{ item.actor_name[:1]|upper }}</span>{% endif %}
+        <span class="notification-copy"><strong>{{ item.actor_name }}</strong> {{ item.text }}<small>@{{ item.username }} · {{ item.created_at.replace('T', ' ')[:16] }}</small></span>
+        {% if item.kind == 'follow' %}<i class="bi bi-person-plus notification-kind notification-kind-follow"></i>{% elif item.kind == 'message' %}<i class="bi bi-chat-dots notification-kind notification-kind-message"></i>{% elif item.kind == 'like' %}<i class="bi bi-heart-fill notification-kind notification-kind-like"></i>{% else %}<i class="bi bi-chat-left-text notification-kind notification-kind-comment"></i>{% endif %}
+    </a>
+    {% endfor %}
+</section>
+{% else %}
+<section class="panel feed-empty"><span class="metric-icon purple"><i class="bi bi-bell"></i></span><h2>You're all caught up</h2><p>When people follow you or engage with your posts, you’ll see it here.</p><a class="button button-primary" href="{{ url_for('people') }}">Meet people</a></section>
+{% endif %}
+{% endblock %}

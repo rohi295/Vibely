@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<section class="page-heading messages-heading">
+    <div><span class="eyebrow"><span class="live-dot"></span> YOUR INBOX</span><h1>Messages</h1><p>Catch up, share a moment, or say hello.</p></div>
+    <span class="messages-encryption-note"><i class="bi bi-database-check"></i> Stored in your local workspace</span>
+</section>
+<section class="messages-shell panel {{ 'has-conversation' if contact else '' }}">
+    <aside class="inbox-sidebar">
+        <div class="inbox-heading"><div><h2>Inbox</h2><span>{{ contacts|length }} people</span></div><i class="bi bi-pencil-square"></i></div>
+        <form class="inbox-search" action="{{ url_for('messages') }}" method="get"><i class="bi bi-search"></i><input name="q" value="{{ search|default('') }}" type="search" placeholder="Search people..." aria-label="Search conversations"></form>
+        <div class="contact-list">
+            {% for person in contacts %}
+            <a class="contact-item {{ 'contact-active' if contact and contact.id == person.id else '' }}" href="{{ url_for('conversation', other_user_id=person.id) }}">
+                {% if person.avatar_url %}<img class="contact-avatar" src="{{ person.avatar_url }}" alt="">{% else %}<span class="contact-avatar initials-avatar">{{ person.name[:1]|upper }}</span>{% endif %}
+                <span class="contact-preview"><strong>{{ person.name }}</strong><span>@{{ person.username }}</span><small>{{ person.last_message or person.bio or 'Start a conversation' }}</small></span>
+                <span class="contact-meta">{% if person.unread_count %}<span class="unread-dot">{{ person.unread_count if person.unread_count < 100 else '99+' }}</span>{% endif %}{% if person.last_at %}<small>{{ person.last_at[11:16] }}</small>{% endif %}</span>
+            </a>
+            {% else %}<div class="inbox-no-contacts"><i class="bi bi-people"></i><span>No people match that search.</span></div>{% endfor %}
+        </div>
+    </aside>
+    {% if contact %}
+    <section class="conversation-panel" id="conversation" data-contact-id="{{ contact.id }}" data-current-id="{{ session['user_id'] }}" data-message-url="{{ url_for('poll_messages', other_user_id=contact.id) }}" data-send-url="{{ url_for('send_message', other_user_id=contact.id) }}" data-signal-url="{{ url_for('call_signals', other_user_id=contact.id) }}" data-message-cursor="{{ message_cursor }}" data-signal-cursor="0">
+        <header class="conversation-header">
+            <a class="mobile-inbox-back" href="{{ url_for('messages') }}" aria-label="Back to inbox"><i class="bi bi-arrow-left"></i></a>
+            <a class="conversation-person" href="{{ url_for('public_profile', username=contact.username) }}">
+                {% if contact.avatar_url %}<img class="contact-avatar" src="{{ contact.avatar_url }}" alt="">{% else %}<span class="contact-avatar initials-avatar">{{ contact.name[:1]|upper }}</span>{% endif %}
+                <span><strong>{{ contact.name }}</strong><small><span class="online-indicator"></span> @{{ contact.username }}</small></span>
+            </a>
+            <div class="conversation-actions">
+                <button class="call-icon-button" type="button" data-start-call="audio" aria-label="Start voice call" title="Voice call"><i class="bi bi-telephone"></i></button>
+                <button class="call-icon-button" type="button" data-start-call="video" aria-label="Start video call" title="Video call"><i class="bi bi-camera-video"></i></button>
+                <a class="call-icon-button" href="{{ url_for('public_profile', username=contact.username) }}" aria-label="View profile" title="View profile"><i class="bi bi-person"></i></a>
+            </div>
+        </header>
+        <div class="call-panel" id="callPanel" hidden>
+            <div class="call-panel-top"><span class="call-status" id="callStatus" aria-live="polite">Ready to call</span><button class="call-end-button" id="endCall" type="button"><i class="bi bi-telephone-x"></i> End call</button></div>
+            <div class="incoming-call" id="incomingCall" hidden><span><i class="bi bi-telephone-inbound"></i> Incoming <span id="incomingCallType">voice</span> call</span><button class="button button-primary button-small" id="acceptCall" type="button">Answer</button><button class="button button-light button-small" id="declineCall" type="button">Decline</button></div>
+            <div class="call-videos" id="callVideos" hidden><div class="remote-video-wrap"><video id="remoteVideo" autoplay playsinline></video><span id="remoteVideoFallback" class="video-fallback"><i class="bi bi-person-circle"></i><span>Waiting for video...</span></span><span class="video-label">{{ contact.name }}</span></div><div class="local-video-wrap" id="localVideoWrap"><video id="localVideo" autoplay playsinline muted></video><span class="video-label">You</span></div><audio id="remoteAudio" autoplay></audio></div>
+        </div>
+        <div class="message-list" id="messageList" aria-live="polite" aria-label="Conversation messages">
+            {% for message in chat_messages %}<article class="message-row {{ 'message-mine' if message.sender_id == session['user_id'] else '' }}" data-message-id="{{ message.id }}"><div class="message-bubble">{{ message.body }}<time>{{ message.created_at[11:16] }}</time></div></article>{% endfor %}
+            {% if not chat_messages %}<div class="conversation-welcome" id="conversationWelcome"><span class="welcome-avatar">{% if contact.avatar_url %}<img src="{{ contact.avatar_url }}" alt="">{% else %}{{ contact.name[:1]|upper }}{% endif %}</span><strong>Say hello to {{ contact.name.split(' ')[0] }}</strong><p>Start a conversation. Good things often begin with a simple hello.</p></div>{% endif %}
+        </div>
+        <form class="message-composer" id="messageForm">
+            <label class="sr-only" for="messageInput">Write a message</label>
+            <textarea id="messageInput" maxlength="2000" rows="1" placeholder="Write a message..." required></textarea>
+            <span class="message-send-hint" id="messageSendHint" aria-live="polite"></span>
+            <button type="submit" class="send-message-button" aria-label="Send message"><i class="bi bi-arrow-up"></i></button>
+        </form>
+    </section>
+    {% else %}
+    <section class="conversation-placeholder"><span class="placeholder-icon"><i class="bi bi-chat-heart"></i></span><h2>Your conversations</h2><p>Choose someone from your inbox, or find a new creator to start a conversation.</p><a class="button button-primary" href="{{ url_for('people') }}"><i class="bi bi-person-plus"></i> Discover people</a><div class="placeholder-call-note"><i class="bi bi-camera-video"></i> Voice and video calls are available inside a conversation.</div></section>
+    {% endif %}
+</section>
+<p class="data-note"><i class="bi bi-info-circle"></i> Messages are stored in this app's local database. Calls use browser peer-to-peer connections and require microphone/camera permissions.</p>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Content{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">CONTENT STUDIO</span><h1>Your content</h1><p>Keep your posts organized and your next idea moving.</p></div><div class="heading-actions"><a class="button button-light" href="{{ url_for('export_posts') }}"><i class="bi bi-download"></i> Export CSV</a><a class="button button-primary" href="#composer"><i class="bi bi-plus-lg"></i> New post</a></div></section>
+<section class="content-grid content-layout">
+    <article class="panel table-panel">
+        <div class="panel-heading"><div><h2>All posts <span class="count-badge">{{ posts|length }}</span></h2><p>Search, filter, and manage your content</p></div></div>
+        <form class="filter-bar" method="get" action="{{ url_for('posts') }}">
+            <label class="search-field"><i class="bi bi-search"></i><input type="search" name="q" value="{{ search }}" placeholder="Search posts or platforms" aria-label="Search posts"></label>
+            <select class="select-field" name="platform" aria-label="Filter by platform"><option value="">All platforms</option>{% for platform in platforms %}<option value="{{ platform }}" {{ 'selected' if selected_platform == platform else '' }}>{{ platform }}</option>{% endfor %}</select>
+            <button class="button button-light button-small" type="submit">Filter</button>
+            {% if search or selected_platform %}<a class="clear-filter" href="{{ url_for('posts') }}">Clear</a>{% endif %}
+        </form>
+        {% if posts %}<div class="table-responsive"><table class="social-table"><thead><tr><th>POST</th><th>PLATFORM</th><th>STATUS</th><th>LIKES</th><th>COMMENTS</th><th>SHARES</th><th></th></tr></thead><tbody>
+        {% for post in posts %}<tr><td><span class="post-title">{{ post.title }}</span><span class="table-subtitle">{{ post.published_at }}</span></td><td><span class="platform-pill"><span class="platform-dot platform-{{ post.platform|lower|replace(' ', '-') }}"></span>{{ post.platform }}</span></td><td><span class="status-pill status-{{ post.status|lower }}">{{ post.status }}</span></td><td>{{ "{:,}".format(post.likes) }}</td><td>{{ "{:,}".format(post.comments) }}</td><td>{{ "{:,}".format(post.shares) }}</td><td><form method="post" action="{{ url_for('delete_post', post_id=post.id) }}" onsubmit="return confirm('Delete this post?')"><button class="icon-button delete-button" type="submit" aria-label="Delete {{ post.title }}"><i class="bi bi-trash3"></i></button></form></td></tr>{% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="empty-state"><i class="bi bi-search"></i><strong>{{ 'No matching posts' if search or selected_platform else 'Your content calendar is clear' }}</strong><span>{{ 'Try another search or clear the filters.' if search or selected_platform else 'Create your first post with the form.' }}</span></div>{% endif %}
+    </article>
+    <aside class="panel composer-panel" id="composer"><div class="panel-heading"><div><h2>Quick post</h2><p>Add content to your workspace</p></div><span class="panel-icon"><i class="bi bi-pencil-square"></i></span></div>
+        <form method="post" action="{{ url_for('posts') }}" class="composer-form" enctype="multipart/form-data">
+            <label for="postTitle">Post title</label><input id="postTitle" class="form-control" type="text" name="title" maxlength="180" placeholder="Give your post a name..." required>
+            <label for="postCaption">Caption</label><textarea id="postCaption" class="form-control" name="caption" maxlength="2000" rows="3" placeholder="Say a little more..."></textarea>
+            <label for="postType">Format</label><select id="postType" class="form-select" name="media_type"><option value="text">Text post</option><option value="photo">Photo</option><option value="reel">Reel / short video</option></select>
+            <div class="upload-picker" id="imageUploadWrap"><label for="imageFile"><i class="bi bi-cloud-arrow-up"></i> Upload a photo</label><input id="imageFile" class="form-control" type="file" name="image_file" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp"><span class="form-hint">JPG, PNG, GIF or WEBP · max 8 MB</span><img id="imagePreview" class="upload-preview" alt="Selected photo preview" hidden></div>
+            <div class="upload-picker" id="videoUploadWrap" hidden><label for="videoFile"><i class="bi bi-camera-reels"></i> Upload a video</label><input id="videoFile" class="form-control" type="file" name="video_file" accept=".mp4,.webm,video/mp4,video/webm"><span class="form-hint">MP4 or WebM · max 8 MB · audio plays with the video controls</span><video id="videoPreview" class="upload-preview" controls playsinline preload="metadata" hidden></video></div>
+            <label for="mediaUrl">Or use a public media link</label><input id="mediaUrl" class="form-control" type="url" name="media_url" placeholder="https://..."><span class="form-hint">Upload a photo or video, or use an HTTPS media link.</span>
+            <label for="postPlatform">Platform</label><select id="postPlatform" class="form-select" name="platform" required><option value="" disabled selected>Choose a channel</option>{% for platform in platforms %}<option value="{{ platform }}">{{ platform }}</option>{% endfor %}</select>
+            <label for="postStatus">Status</label><select id="postStatus" class="form-select" name="status">{% for status in statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}</select>
+            <p class="form-hint"><i class="bi bi-info-circle"></i> Engagement metrics can be updated as your post performs.</p>
+            <button class="button button-primary w-100" type="submit"><i class="bi bi-plus-lg"></i> Add to content</button>
+        </form>
+    </aside>
+</section>
+{% endblock %}

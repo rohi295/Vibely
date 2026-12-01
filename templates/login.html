@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Welcome back{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-story"><a class="brand auth-brand" href="{{ url_for('login') }}"><img class="brand-mark" src="{{ url_for('static', filename='images/vibevy-mark.svg') }}" alt=""><span>Vibe<span class="brand-vy">Vy</span></span></a><span class="eyebrow">SHARE · CONNECT · EXPLORE</span><h1>Your social presence,<br><span>in good company.</span></h1><p>Plan your content, follow your performance, and keep every channel moving in one calm, clear workspace.</p><div class="auth-decoration"><div class="floating-card"><span class="metric-icon purple"><i class="bi bi-graph-up-arrow"></i></span><div><strong>Growing together</strong><small>Your next great idea starts here.</small></div><i class="bi bi-arrow-up-right"></i></div><div class="decoration-orbit orbit-a"></div><div class="decoration-orbit orbit-b"></div></div></div>
+    <div class="auth-form-wrap"><div class="auth-form-card"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to VibeVy</h2><p class="auth-subtitle">Pick up right where you left off.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="alert alert-{{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+        <form method="post" class="composer-form">
+            <label for="username">Username</label><input id="username" class="form-control" type="text" name="username" autocomplete="username" placeholder="Your username" required>
+            <label for="password">Password</label><input id="password" class="form-control" type="password" name="password" autocomplete="current-password" placeholder="Your password" required>
+            <button class="button button-primary w-100 auth-submit" type="submit">Sign in <i class="bi bi-arrow-right"></i></button>
+        </form>
+        <p class="auth-switch">New to VibeVy? <a href="{{ url_for('register') }}">Create an account</a></p>
+        <div class="demo-hint"><i class="bi bi-lightbulb"></i><span>Demo access: <strong>admin</strong> / <strong>admin123</strong></span></div>
+    </div></div>
+</section>
+{% endblock %}
