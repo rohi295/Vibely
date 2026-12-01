@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="social-home">
+    <div class="feed-column">
+        <section class="panel stories-panel">
+            <div class="stories-heading"><div><h2>Stories</h2><p>Little moments disappear after 24 hours</p></div><a class="text-link" href="{{ url_for('people') }}">Find people <i class="bi bi-arrow-right"></i></a></div>
+            <div class="stories-row">
+                <a class="story-bubble add-story" href="{{ url_for('create_story') }}"><span class="story-avatar"><i class="bi bi-plus-lg"></i></span><span>Your story</span></a>
+                {% for story in stories %}<a class="story-bubble" href="{{ url_for('view_story', story_id=story.id) }}"><span class="story-ring"><span class="story-avatar">{% if story.media_type == 'photo' and story.media_url %}<img src="{{ story.media_url }}" alt="">{% elif story.avatar_url %}<img src="{{ story.avatar_url }}" alt="">{% else %}{{ story.name[:1]|upper }}{% endif %}</span></span><span>{{ 'You' if story.user_id == user.id else story.name.split(' ')[0] }}</span></a>{% endfor %}
+            </div>
+        </section>
+
+        <div class="feed-title-row"><div><span class="eyebrow"><span class="live-dot"></span> YOUR COMMUNITY</span><h1>Your feed</h1></div><a class="button button-primary button-small" href="{{ url_for('posts') }}"><i class="bi bi-plus-lg"></i> Create</a></div>
+        <nav class="feed-tabs" aria-label="Feed filter"><a class="{{ 'selected' if feed_mode != 'following' else '' }}" href="{{ url_for('dashboard', feed='all') }}"><i class="bi bi-stars"></i> For you</a><a class="{{ 'selected' if feed_mode == 'following' else '' }}" href="{{ url_for('dashboard', feed='following') }}"><i class="bi bi-person-check"></i> Following</a></nav>
+
+        {% for post in posts %}
+        <article class="panel feed-card" id="post-{{ post.id }}">
+            <header class="feed-card-head">
+                <a class="feed-author" href="{{ url_for('public_profile', username=post.username) }}">
+                    {% if post.avatar_url %}<img class="feed-avatar" src="{{ post.avatar_url }}" alt="">{% else %}<span class="feed-avatar initials-avatar">{{ post.author_name[:1]|upper }}</span>{% endif %}
+                    <span><strong>{{ post.author_name }}</strong><small>@{{ post.username }} <span>·</span> {{ post.published_at }}</small></span>
+                </a>
+                {% if post.media_type == 'reel' %}<a class="media-type-label" href="{{ url_for('reels') }}"><i class="bi bi-play-fill"></i> Reel</a>{% elif post.media_type == 'photo' %}<span class="media-type-label"><i class="bi bi-image"></i> Photo</span>{% endif %}
+            </header>
+            {% if post.media_type == 'photo' and post.media_url %}<a class="feed-media photo-media" href="{{ url_for('public_profile', username=post.username) }}"><img src="{{ post.media_url }}" alt="{{ post.title }}" loading="lazy"></a>
+            {% elif post.media_type == 'reel' and post.media_url %}<div class="feed-media video-media"><video src="{{ post.media_url }}" poster="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=80" controls playsinline preload="none"></video></div>{% endif %}
+            <div class="feed-card-content">
+                <div class="feed-actions"><form method="post" action="{{ url_for('toggle_like', post_id=post.id) }}"><button class="feed-action like-action {{ 'is-liked' if post.liked else '' }}" type="submit" aria-label="{{ 'Unlike' if post.liked else 'Like' }} post"><i class="bi {{ 'bi-heart-fill' if post.liked else 'bi-heart' }}"></i></button></form><a class="feed-action" href="#comments-{{ post.id }}" aria-label="View comments"><i class="bi bi-chat"></i></a><button class="feed-action share-action" type="button" data-share-url="{{ request.url_root.rstrip('/') }}{{ url_for('dashboard') }}#post-{{ post.id }}" aria-label="Copy link to post"><i class="bi bi-send"></i></button><form method="post" action="{{ url_for('toggle_save', post_id=post.id) }}"><button class="feed-action save-action {{ 'is-saved' if post.saved else '' }}" type="submit" aria-label="{{ 'Remove saved post' if post.saved else 'Save post' }}" title="{{ 'Remove from saved' if post.saved else 'Save for later' }}"><i class="bi {{ 'bi-bookmark-fill' if post.saved else 'bi-bookmark' }}"></i></button></form><span class="feed-action-spacer"></span><span class="mini-platform">{{ post.platform }}</span></div>
+                <strong class="feed-like-count">{{ "{:,}".format(post.like_count) }} likes</strong>
+                <p class="feed-caption"><a href="{{ url_for('public_profile', username=post.username) }}"><strong>{{ post.username }}</strong></a> {{ post.caption or post.title }}</p>
+                {% if post.comments_preview %}<div class="comment-preview" id="comments-{{ post.id }}"><a href="#comments-{{ post.id }}">View all {{ post.comment_count }} comments</a>{% for comment in post.comments_preview %}<p><a href="{{ url_for('public_profile', username=comment.username) }}"><strong>{{ comment.username }}</strong></a> {{ comment.body }}</p>{% endfor %}</div>{% else %}<div class="comment-preview" id="comments-{{ post.id }}"><a href="#comments-{{ post.id }}">Be the first to comment</a></div>{% endif %}
+                <form class="comment-form" method="post" action="{{ url_for('add_comment', post_id=post.id) }}"><input name="body" maxlength="500" placeholder="Add a comment..." aria-label="Add a comment" required><button type="submit">Post</button></form>
+            </div>
+        </article>
+        {% else %}
+        <section class="panel feed-empty"><span class="metric-icon purple"><i class="bi bi-people"></i></span><h2>{{ 'Your following feed is quiet' if feed_mode == 'following' else 'Your feed is ready for its first post' }}</h2><p>{{ 'Follow creators to see their photos and reels here.' if feed_mode == 'following' else 'Find people to follow or share the first post with your community.' }}</p><a class="button button-primary" href="{{ url_for('people') }}">Discover people</a></section>
+        {% endfor %}
+    </div>
+    <aside class="community-sidebar">
+        <section class="sidebar-profile">
+            <a class="sidebar-user" href="{{ url_for('profile') }}">{% if user.avatar_url %}<img class="sidebar-avatar" src="{{ user.avatar_url }}" alt="">{% else %}<span class="sidebar-avatar initials-avatar">{{ user.name[:1]|upper }}</span>{% endif %}<span><strong>{{ user.name }}</strong><small>@{{ user.username }}</small></span></a>
+            <div class="sidebar-stats"><span><strong>{{ stats.followers }}</strong> followers</span><span><strong>{{ stats.following }}</strong> following</span></div>
+        </section>
+        <section class="panel people-suggestions"><div class="suggestion-heading"><h2>People to know</h2><a href="{{ url_for('people') }}">See all</a></div>
+            {% for person in people %}<div class="suggestion-person"><a href="{{ url_for('public_profile', username=person.username) }}">{% if person.avatar_url %}<img class="suggestion-avatar" src="{{ person.avatar_url }}" alt="">{% else %}<span class="suggestion-avatar initials-avatar">{{ person.name[:1]|upper }}</span>{% endif %}<span><strong>{{ person.name }}</strong><small>@{{ person.username }}</small></span></a>{% if not person.following %}<form method="post" action="{{ url_for('toggle_follow', user_id=person.id) }}"><button type="submit">Follow</button></form>{% else %}<span class="following-label">Following</span>{% endif %}</div>{% endfor %}
+            {% if not people %}<p class="sidebar-note">You found everyone! Check back for more creators.</p>{% endif %}
+        </section>
+        <section class="sidebar-discover"><span class="discover-icon"><i class="bi bi-camera-reels"></i></span><div><strong>Something fun to watch?</strong><p>Explore short clips from your community.</p><a href="{{ url_for('reels') }}">Watch reels <i class="bi bi-arrow-right"></i></a></div></section>
+        <p class="sidebar-footnote">VibeVy is your community. Be kind, share thoughtfully, and respect creators.</p>
+    </aside>
+</section>
+{% endblock %}

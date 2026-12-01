@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<section class="panel feed-empty not-found"><span class="metric-icon purple"><i class="bi bi-compass"></i></span><h1>We couldn't find that page</h1><p>The link may be old, or the profile may have moved.</p><a class="button button-primary" href="{{ url_for('dashboard') }}">Back to your feed</a></section>
+{% endblock %}

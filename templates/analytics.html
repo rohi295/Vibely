@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">PERFORMANCE</span><h1>Your analytics</h1><p>A closer look at your content performance and audience activity.</p></div><span class="date-chip"><i class="bi bi-calendar3"></i> Last 7 days</span></section>
+<section class="metric-grid analytics-metrics">
+    <article class="metric-card"><div class="metric-top"><span class="metric-icon purple"><i class="bi bi-people"></i></span><span class="metric-change"><i class="bi bi-arrow-up-right"></i> 12.8%</span></div><p>Total followers</p><div class="metric-value">{{ "{:,}".format(stats.followers) }}</div><span class="metric-foot">Demo estimate</span></article>
+    <article class="metric-card"><div class="metric-top"><span class="metric-icon orange"><i class="bi bi-heart"></i></span><span class="metric-change"><i class="bi bi-arrow-up-right"></i> 8.2%</span></div><p>Likes</p><div class="metric-value">{{ "{:,}".format(stats.likes) }}</div><span class="metric-foot">Saved post performance</span></article>
+    <article class="metric-card"><div class="metric-top"><span class="metric-icon blue"><i class="bi bi-chat-dots"></i></span><span class="metric-change"><i class="bi bi-arrow-up-right"></i> 4.6%</span></div><p>Comments</p><div class="metric-value">{{ "{:,}".format(stats.comments) }}</div><span class="metric-foot">Audience conversations</span></article>
+    <article class="metric-card"><div class="metric-top"><span class="metric-icon green"><i class="bi bi-share"></i></span><span class="metric-change neutral">{{ stats.posts }} total</span></div><p>Shares</p><div class="metric-value">{{ "{:,}".format(stats.shares) }}</div><span class="metric-foot">Content shared by viewers</span></article>
+</section>
+<section class="content-grid analytics-charts">
+    <article class="panel chart-panel"><div class="panel-heading"><div><h2>Engagement activity</h2><p>Illustrative demo activity · last 7 days</p></div><span class="chart-key"><i></i> Interactions</span></div><div class="chart-wrap chart-tall"><canvas id="trendChart" data-labels="{{ trend_labels|tojson|forceescape }}" data-values="{{ trend_values|tojson|forceescape }}"></canvas></div></article>
+    <article class="panel chart-panel"><div class="panel-heading"><div><h2>Channel performance</h2><p>Likes, comments and shares by platform</p></div></div>
+    {% if platform_labels %}<div class="chart-wrap chart-tall"><canvas id="platformChart" data-labels="{{ platform_labels|tojson|forceescape }}" data-values="{{ platform_values|tojson|forceescape }}"></canvas></div>{% else %}<div class="empty-state"><i class="bi bi-bar-chart"></i><strong>No data to chart yet</strong><span>Add posts to see platform performance.</span></div>{% endif %}</article>
+</section>
+<section class="panel recent-panel"><div class="panel-heading"><div><h2>Platform breakdown</h2><p>Performance from your saved posts</p></div></div>
+{% if performance %}<div class="table-responsive"><table class="social-table"><thead><tr><th>PLATFORM</th><th>POSTS</th><th>LIKES</th><th>COMMENTS</th><th>SHARES</th><th>TOTAL INTERACTIONS</th></tr></thead><tbody>
+{% for row in performance %}<tr><td><span class="platform-pill"><span class="platform-dot platform-{{ row.platform|lower|replace(' ', '-') }}"></span>{{ row.platform }}</span></td><td>{{ row.posts }}</td><td>{{ "{:,}".format(row.likes or 0) }}</td><td>{{ "{:,}".format(row.comments or 0) }}</td><td>{{ "{:,}".format(row.shares or 0) }}</td><td class="strong-cell">{{ "{:,}".format((row.likes or 0) + (row.comments or 0) + (row.shares or 0)) }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state"><i class="bi bi-bar-chart"></i><strong>No platform activity yet</strong><span>Add a post to see your breakdown.</span></div>{% endif %}</section>
+<p class="data-note"><i class="bi bi-info-circle"></i> Follower and trend figures are illustrative demo metrics. Post interaction totals use the data saved in your account.</p>
+{% endblock %}

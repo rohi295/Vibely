@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Explore{% endblock %}
+{% block content %}
+<section class="page-heading explore-heading"><div><span class="eyebrow">A LITTLE INSPIRATION</span><h1>Explore</h1><p>Find fresh ideas, good people, and things worth sharing.</p></div>
+    <form class="explore-search" method="get" action="{{ url_for('explore') }}"><i class="bi bi-search"></i><input type="search" name="q" value="{{ search }}" placeholder="Search people and posts" aria-label="Search people and posts"><button type="submit">Search</button></form>
+</section>
+{% if people %}<section class="explore-people"><div class="section-title-row"><div><h2>Creators to discover</h2><p>New perspectives from your community</p></div><a class="text-link" href="{{ url_for('people') }}">Browse everyone <i class="bi bi-arrow-right"></i></a></div><div class="explore-people-row">
+{% for person in people[:5] %}<a class="explore-person-card" href="{{ url_for('public_profile', username=person.username) }}">{% if person.avatar_url %}<img src="{{ person.avatar_url }}" alt="">{% else %}<span class="explore-person-avatar initials-avatar">{{ person.name[:1]|upper }}</span>{% endif %}<strong>{{ person.name }}</strong><span>@{{ person.username }}</span></a>{% endfor %}
+</div></section>{% endif %}
+<section class="explore-gallery-section"><div class="section-title-row"><div><h2>Made by your community</h2><p>Photos and moments shared by creators</p></div></div>
+{% if posts %}<div class="explore-gallery">{% for post in posts %}<a class="gallery-tile {{ 'gallery-video' if post.media_type == 'reel' else '' }}" href="{{ url_for('public_profile', username=post.username) }}">
+{% if post.media_type == 'photo' and post.media_url %}<img src="{{ post.media_url }}" alt="{{ post.title }}" loading="lazy">{% elif post.media_type == 'reel' and post.media_url %}<video src="{{ post.media_url }}" muted playsinline preload="metadata"></video>{% else %}<div class="gallery-text-tile"><i class="bi bi-chat-quote"></i><span>{{ post.caption or post.title }}</span></div>{% endif %}
+<span class="gallery-overlay"><strong>{{ post.title }}</strong><span><i class="bi bi-heart-fill"></i> {{ post.like_count }} <i class="bi bi-chat-fill"></i> {{ post.comment_count }}</span></span>
+{% if post.media_type == 'reel' %}<i class="bi bi-play-fill gallery-play"></i>{% endif %}</a>{% endfor %}</div>
+{% else %}<div class="panel feed-empty"><i class="bi bi-search"></i><h2>No matches yet</h2><p>Try a different search, or explore the full community.</p><a class="button button-light" href="{{ url_for('explore') }}">Clear search</a></div>{% endif %}
+</section>
+{% endblock %}
