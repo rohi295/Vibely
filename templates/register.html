@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-layout register-layout">
+    <div class="auth-story"><a class="brand auth-brand" href="{{ url_for('login') }}"><img class="brand-mark" src="{{ url_for('static', filename='images/vibevy-mark.svg') }}" alt=""><span>Vibe<span class="brand-vy">Vy</span></span></a><span class="eyebrow">MAKE ROOM FOR WHAT'S NEXT</span><h1>Good ideas deserve<br><span>a great home.</span></h1><p>Bring your channels together. Start with a simple content workspace built to help you stay focused and keep creating.</p><div class="auth-feature-list"><span><i class="bi bi-check2-circle"></i> Organize content by platform</span><span><i class="bi bi-check2-circle"></i> Track post performance</span><span><i class="bi bi-check2-circle"></i> Export your content anytime</span></div></div>
+    <div class="auth-form-wrap"><div class="auth-form-card"><span class="eyebrow">GET STARTED</span><h2>Create your account</h2><p class="auth-subtitle">A better way to keep your socials in sync.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="alert alert-{{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+        <form method="post" class="composer-form" id="registerForm">
+            <label for="name">Full name</label><input id="name" class="form-control" type="text" name="name" maxlength="100" autocomplete="name" placeholder="Your name" required>
+            <label for="email">Email address</label><input id="email" class="form-control" type="email" name="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
+            <label for="newUsername">Username</label><input id="newUsername" class="form-control" type="text" name="username" maxlength="40" autocomplete="username" placeholder="Choose a username" required>
+            <label for="newPassword">Password</label><input id="newPassword" class="form-control" type="password" name="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+            <label for="confirmPassword">Confirm password</label><input id="confirmPassword" class="form-control" type="password" name="confirm_password" minlength="8" autocomplete="new-password" placeholder="Re-enter your password" required>
+            <button class="button button-primary w-100 auth-submit" type="submit">Create account <i class="bi bi-arrow-right"></i></button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div></div>
+</section>
+{% endblock %}

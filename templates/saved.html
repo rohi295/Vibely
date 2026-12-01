@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Saved posts{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><span class="eyebrow">KEEP THE GOOD STUFF CLOSE</span><h1>Saved posts</h1><p>Your private collection of moments to revisit.</p></div>
+    <a class="button button-light" href="{{ url_for('explore') }}"><i class="bi bi-compass"></i> Discover more</a>
+</section>
+{% if posts %}
+<section class="saved-post-list">
+    {% for post in posts %}
+    <article class="panel feed-card" id="post-{{ post.id }}">
+        <header class="feed-card-head">
+            <a class="feed-author" href="{{ url_for('public_profile', username=post.username) }}">
+                {% if post.avatar_url %}<img class="feed-avatar" src="{{ post.avatar_url }}" alt="">{% else %}<span class="feed-avatar initials-avatar">{{ post.author_name[:1]|upper }}</span>{% endif %}
+                <span><strong>{{ post.author_name }}</strong><small>@{{ post.username }} · {{ post.published_at }}</small></span>
+            </a>
+            {% if post.media_type == 'reel' %}<a class="media-type-label" href="{{ url_for('reels') }}"><i class="bi bi-play-fill"></i> Reel</a>{% elif post.media_type == 'photo' %}<span class="media-type-label"><i class="bi bi-image"></i> Photo</span>{% endif %}
+        </header>
+        {% if post.media_type == 'photo' and post.media_url %}<a class="feed-media photo-media" href="{{ url_for('public_profile', username=post.username) }}"><img src="{{ post.media_url }}" alt="{{ post.title }}" loading="lazy"></a>
+        {% elif post.media_type == 'reel' and post.media_url %}<div class="feed-media video-media"><video src="{{ post.media_url }}" controls playsinline preload="none"></video></div>{% endif %}
+        <div class="feed-card-content">
+            <div class="feed-actions">
+                <form method="post" action="{{ url_for('toggle_like', post_id=post.id) }}"><button class="feed-action like-action {{ 'is-liked' if post.liked else '' }}" type="submit" aria-label="{{ 'Unlike' if post.liked else 'Like' }} post"><i class="bi {{ 'bi-heart-fill' if post.liked else 'bi-heart' }}"></i></button></form>
+                <a class="feed-action" href="{{ url_for('dashboard') }}#comments-{{ post.id }}" aria-label="View comments"><i class="bi bi-chat"></i></a>
+                <form method="post" action="{{ url_for('toggle_save', post_id=post.id) }}"><button class="feed-action save-action is-saved" type="submit" aria-label="Remove saved post" title="Remove from saved"><i class="bi bi-bookmark-fill"></i></button></form>
+                <span class="feed-action-spacer"></span><span class="mini-platform">{{ post.platform }}</span>
+            </div>
+            <strong class="feed-like-count">{{ "{:,}".format(post.like_count) }} likes</strong>
+            <p class="feed-caption"><a href="{{ url_for('public_profile', username=post.username) }}"><strong>{{ post.username }}</strong></a> {{ post.caption or post.title }}</p>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<section class="panel feed-empty"><span class="metric-icon purple"><i class="bi bi-bookmark"></i></span><h2>Save something for later</h2><p>Use the bookmark button on a photo or reel and it will be waiting here.</p><a class="button button-primary" href="{{ url_for('explore') }}">Explore the community</a></section>
+{% endif %}
+{% endblock %}

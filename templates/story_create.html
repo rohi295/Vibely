@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Create a story{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><span class="eyebrow">A MOMENT, JUST FOR TODAY</span><h1>Create a story</h1><p>Your photo or note will be visible for 24 hours.</p></div>
+    <a class="button button-light" href="{{ url_for('dashboard') }}"><i class="bi bi-arrow-left"></i> Back to feed</a>
+</section>
+<section class="panel story-create-panel">
+    <div class="story-create-preview"><span class="story-preview-glow"></span><span class="story-preview-label">YOUR STORY</span><p id="storyTextPreview">A little moment from your day…</p><img id="storyPhotoPreview" alt="Selected story preview" hidden></div>
+    <form class="composer-form" method="post" action="{{ url_for('create_story') }}" enctype="multipart/form-data">
+        <label for="storyCaption">Add a note</label>
+        <textarea id="storyCaption" class="form-control" name="caption" maxlength="280" rows="4" placeholder="What are you up to?"></textarea>
+        <div class="upload-picker">
+            <label for="storyImageFile"><i class="bi bi-image"></i> Add a photo <span class="form-hint">(optional)</span></label>
+            <input id="storyImageFile" class="form-control" type="file" name="image_file" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp">
+            <span class="form-hint">JPG, PNG, GIF or WEBP · max 8 MB</span>
+        </div>
+        <p class="form-hint"><i class="bi bi-clock"></i> Stories expire automatically after 24 hours.</p>
+        <button class="button button-primary w-100" type="submit"><i class="bi bi-plus-lg"></i> Share story</button>
+    </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+    const caption = document.getElementById("storyCaption");
+    const textPreview = document.getElementById("storyTextPreview");
+    const imageInput = document.getElementById("storyImageFile");
+    const imagePreview = document.getElementById("storyPhotoPreview");
+    let previewUrl = "";
+    caption.addEventListener("input", () => {
+        textPreview.textContent = caption.value.trim() || "A little moment from your day…";
+    });
+    imageInput.addEventListener("change", () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        const file = imageInput.files && imageInput.files[0];
+        if (!file) {
+            imagePreview.hidden = true;
+            imagePreview.removeAttribute("src");
+            return;
+        }
+        if (!file.type.startsWith("image/") || file.size > 8 * 1024 * 1024) {
+            imageInput.setCustomValidity("Choose an image smaller than 8 MB.");
+            imageInput.reportValidity();
+            imageInput.value = "";
+            imagePreview.hidden = true;
+            return;
+        }
+        imageInput.setCustomValidity("");
+        previewUrl = URL.createObjectURL(file);
+        imagePreview.src = previewUrl;
+        imagePreview.hidden = false;
+    });
+})();
+</script>
+{% endblock %}

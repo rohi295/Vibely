@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ story.name }}'s story{% endblock %}
+{% block content %}
+<section class="story-view-page">
+    <article class="story-view-card {{ 'story-view-photo' if story.media_type == 'photo' and story.media_url else 'story-view-text' }}">
+        {% if story.media_type == 'photo' and story.media_url %}<img class="story-view-image" src="{{ story.media_url }}" alt="Story shared by {{ story.name }}">{% endif %}
+        <div class="story-view-shade"></div>
+        <div class="story-progress"><span></span></div>
+        <header class="story-view-author">
+            <a href="{{ url_for('public_profile', username=story.username) }}">
+                {% if story.avatar_url %}<img src="{{ story.avatar_url }}" alt="">{% else %}<span>{{ story.name[:1]|upper }}</span>{% endif %}
+                <strong>{{ story.name }}</strong>
+            </a>
+            <time>{{ story.created_at[11:16] }}</time>
+            <a class="story-close" href="{{ url_for('dashboard') }}" aria-label="Close story"><i class="bi bi-x-lg"></i></a>
+        </header>
+        {% if story.caption %}<p class="story-view-caption">{{ story.caption }}</p>{% endif %}
+        <footer class="story-view-footer">
+            {% if story.user_id == user.id %}<span><i class="bi bi-eye"></i> {{ view_count }} views</span>{% else %}<a href="{{ url_for('conversation', other_user_id=story.user_id) }}"><i class="bi bi-chat-dots"></i> Reply with a message</a>{% endif %}
+            <a href="{{ url_for('dashboard') }}">Back to feed</a>
+        </footer>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.name }}{% endblock %}
+{% block content %}
+<section class="public-profile panel">
+    <div class="public-profile-cover"><span class="profile-orb orb-one"></span><span class="profile-orb orb-two"></span></div>
+    <div class="public-profile-main">
+        {% if profile_user.avatar_url %}<img class="public-avatar" src="{{ profile_user.avatar_url }}" alt="">{% else %}<span class="public-avatar initials-avatar">{{ profile_user.name[:1]|upper }}</span>{% endif %}
+        <div class="public-profile-details"><h1>{{ profile_user.name }}</h1><span>@{{ profile_user.username }}</span><p>{{ profile_user.bio or 'Sharing moments and things I love.' }}</p></div>
+        {% if profile_user.id != user.id %}<a class="button button-light" href="{{ url_for('conversation', other_user_id=profile_user.id) }}"><i class="bi bi-chat-dots"></i> Message</a><form method="post" action="{{ url_for('toggle_follow', user_id=profile_user.id) }}">{% if profile_user.following %}<button class="button button-light" type="submit"><i class="bi bi-person-check"></i> Following</button>{% else %}<button class="button button-primary" type="submit"><i class="bi bi-person-plus"></i> Follow</button>{% endif %}</form>{% else %}<a class="button button-light" href="{{ url_for('profile') }}"><i class="bi bi-pencil"></i> Edit profile</a>{% endif %}
+    </div>
+    <div class="public-profile-stats"><span><strong>{{ posts|length }}</strong> posts</span><span><strong>{{ profile_user.follower_count }}</strong> followers</span><span><strong>{{ profile_user.following_count }}</strong> following</span></div>
+</section>
+<section class="explore-gallery-section profile-posts-section"><div class="section-title-row"><div><h2>Shared moments</h2><p>Photos, reels, and notes from {{ profile_user.name.split(' ')[0] }}</p></div></div>
+{% if posts %}<div class="explore-gallery">{% for post in posts %}<a class="gallery-tile {{ 'gallery-video' if post.media_type == 'reel' else '' }}" href="{{ url_for('reels') if post.media_type == 'reel' else url_for('explore') }}">{% if post.media_type == 'photo' and post.media_url %}<img src="{{ post.media_url }}" alt="{{ post.title }}" loading="lazy">{% elif post.media_type == 'reel' and post.media_url %}<video src="{{ post.media_url }}" muted playsinline preload="metadata"></video>{% else %}<div class="gallery-text-tile"><i class="bi bi-chat-quote"></i><span>{{ post.caption or post.title }}</span></div>{% endif %}<span class="gallery-overlay"><strong>{{ post.title }}</strong><span><i class="bi bi-heart-fill"></i> {{ post.like_count }}</span></span>{% if post.media_type == 'reel' %}<i class="bi bi-play-fill gallery-play"></i>{% endif %}</a>{% endfor %}</div>{% else %}<div class="panel feed-empty"><h2>No posts here yet</h2><p>Check back when {{ profile_user.name.split(' ')[0] }} shares something.</p></div>{% endif %}
+</section>
+{% endblock %}
